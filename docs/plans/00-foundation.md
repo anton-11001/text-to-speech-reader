@@ -1,6 +1,6 @@
 # M0 — Foundation
 
-Status: **Planned**  
+Status: **In progress**
 Depends on: none  
 Unlocks: every feature milestone
 
@@ -28,7 +28,38 @@ Use these ownership boundaries; exact filenames may follow existing Expo convent
 - `src/services/playback/`: queue and playback contract, independent from TTS.
 - `src/storage/`: SQLite migrations, repositories, filesystem paths, and reconciliation.
 - `src/features/`: UI-facing feature composition; routes remain thin.
+- `src/components/ui/`: app-owned, business-agnostic UI contracts backed by Expo UI.
+- `src/bootstrap/`: dependency construction and React providers when composition is required.
 - `modules/tts-synthesis/`: Kotlin/Swift native synthesis adapters exposed through TypeScript.
+
+Dependency direction is `routes -> features -> service contracts/domain`. Storage, filesystem, and
+native adapters are composed behind services. ESLint rejects routes or features that reach directly
+into storage/native code, domain code that imports higher layers, and direct Expo UI imports outside
+`src/components/ui`.
+
+## UI baseline
+
+- Prefer universal `@expo/ui` controls.
+- Use platform-specific adapters only when Material and SwiftUI behavior differs meaningfully.
+- Keep all Expo UI imports behind app-owned components so features share stable props and tests.
+- Use React Native for navigation shells, safe areas, virtualization, and unsupported primitives.
+- Allow platform-adaptive appearance; require consistent behavior and accessibility semantics.
+- Add a shared primitive only when the active milestone needs it, and extract other shared code only
+  after two real consumers establish a stable seam.
+
+Web may smoke-render for development but is not a product platform or acceptance target.
+
+## Quality baseline
+
+- Strict, type-aware ESLint and stronger TypeScript checks run with zero warnings.
+- Prettier runs as an independent formatting check.
+- Architectural import zones enforce ownership without a separate framework.
+- `verify:fast` runs typecheck, lint, formatting, and Jest; `verify` adds Expo dependency checking and
+  Expo Doctor.
+- GitHub Actions runs `verify` on Ubuntu and Windows. Repository branch protection should require
+  both jobs when configured separately in GitHub.
+- Do not gate arbitrary global coverage, complexity, or duplication percentages. Each behavior must
+  have proportional tests, and semantic duplication is reviewed during code review.
 
 Initial service contracts must express capabilities without leaking SQLite rows, Expo APIs, Kotlin classes, or Swift classes to callers:
 
@@ -52,6 +83,9 @@ Only define methods required by the next milestone; do not create speculative im
 The initial schema implements the README's `Document`, `Audio Chunk`, `Playback State`, and `Application Settings` models. Add fields only when a milestone requires them and documents their migration.
 
 ## Implementation tasks
+
+- [ ] Enforce formatting, typed linting, zero warnings, dependency directions, and cross-platform CI.
+- [ ] Establish the first app-owned Expo UI wrappers and their contract tests.
 
 - [ ] Install the separately authorized Windows prerequisites and verify `node`, `npm.cmd`, `java`, `adb`, Android SDK paths, and emulator/device discovery from a fresh shell.
 - [ ] Approve and configure permanent reverse-domain application identifiers; do not accept an anonymous/generated identifier for a distributable build.

@@ -31,6 +31,7 @@ A single default voice per language is sufficient. Extensive voice customization
 
 - **React Native** — mobile application framework.
 - **TypeScript** — application logic with strict type checking.
+- **Expo UI** — native, platform-adaptive UI primitives behind app-owned components.
 - **SQLite** — persistent local database.
 - **Native filesystem** — persistent document and audio storage.
 - **Android TextToSpeech API** — speech synthesis.
@@ -215,6 +216,12 @@ Responsible for:
 
 UI components do not directly manage native TTS engines, database queries, or filesystem operations.
 
+Routes contain navigation only and delegate screens to `src/features/`. Feature code consumes
+business-agnostic controls from `src/components/ui` instead of importing Expo UI directly. Those
+controls prefer Expo UI's universal API and isolate Jetpack Compose or SwiftUI variants behind
+platform files when native behavior differs materially. React Native primitives remain appropriate
+for navigation shells, safe areas, virtualization, and capabilities Expo UI does not provide.
+
 ### Document Service
 
 Responsible for:
@@ -348,6 +355,11 @@ Repeated generation requests must be idempotent and must not produce duplicate r
 ## User Interface
 
 The interface prioritizes audio consumption rather than visual reading.
+
+Android follows Material conventions and iOS follows SwiftUI conventions while both platforms
+expose the same app-level behavior. Semantic design tokens own brand colors, spacing, typography,
+radii, and control sizing. Feature screens must not introduce a second design system or depend on
+platform-specific Expo UI APIs.
 
 ### Library Screen
 

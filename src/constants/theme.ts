@@ -24,7 +24,7 @@ export const Colors = {
   },
 } as const;
 
-export type ThemeColor = keyof typeof Colors.light & keyof typeof Colors.dark;
+export type ThemeColor = keyof typeof Colors.light;
 
 export const Fonts = Platform.select({
   ios: {
@@ -61,5 +61,36 @@ export const Spacing = {
   six: 64,
 } as const;
 
-export const BottomTabInset = Platform.select({ ios: 50, android: 80 }) ?? 0;
+export const Brand = {
+  primary: '#208AEF',
+} as const;
+
+export const Radii = {
+  control: 8,
+  card: 16,
+} as const;
+
+export const ControlSize = {
+  minimumTouchTarget: 48,
+} as const;
+
+export const Typography = {
+  body: {
+    fontSize: 16,
+    fontWeight: '500',
+    lineHeight: 24,
+  },
+  caption: {
+    fontSize: 14,
+    fontWeight: '500',
+    lineHeight: 20,
+  },
+  heading: {
+    fontSize: 32,
+    fontWeight: '600',
+    lineHeight: 40,
+  },
+} as const;
+
+export const BottomTabInset = Platform.select({ ios: 50, android: 80, default: 0 });
 export const MaxContentWidth = 800;

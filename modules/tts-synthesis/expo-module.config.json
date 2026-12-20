@@ -1,0 +1,9 @@
+{
+  "platforms": ["android", "apple"],
+  "apple": {
+    "modules": ["TtsSynthesis"]
+  },
+  "android": {
+    "modules": ["expo.modules.ttssynthesis.TtsSynthesis"]
+  }
+}

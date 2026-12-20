@@ -19,10 +19,12 @@ npm.cmd run start               Start Metro for the development client
 npm.cmd run android             Generate/build/run the local Android development build
 npm.cmd run typecheck           Strict TypeScript check
 npm.cmd run lint                Expo ESLint check
+npm.cmd run format:check        Verify deterministic formatting
 npm.cmd test                    Non-watch Jest tests
 npm.cmd run dependencies:check  Check Expo dependency compatibility
 npm.cmd run doctor              Run Expo Doctor
-npm.cmd run verify              Run the repository-level static verification suite
+npm.cmd run verify:fast         Typecheck, lint, formatting, and Jest
+npm.cmd run verify              Full static suite including dependency checks and Expo Doctor
 ```
 
 Run the smallest relevant check first, then `npm.cmd run verify` before declaring a workspace change complete. Native behavior also requires device or emulator evidence.
@@ -40,6 +42,9 @@ Run the smallest relevant check first, then `npm.cmd run verify` before declarin
 
 - Routes stay in `src/app/`; reusable UI, domain logic, and services stay outside the route tree.
 - UI components do not call native TTS, SQLite, or filesystem APIs directly.
+- Feature code imports app UI contracts from `src/components/ui`; only that directory imports Expo UI.
+- Dependency direction is routes to features to service contracts/domain. Storage and native modules
+  stay behind service and bootstrap composition boundaries.
 - Keep document processing, generation, playback, and storage independent. Playback must not depend on the TTS service.
 - Put app-specific Kotlin/Swift integration in local Expo modules under `modules/`, exposed through a small typed TypeScript interface.
 - Treat generated `android/` and `ios/` directories as disposable Continuous Native Generation output. Configure native behavior through app config, config plugins, and local modules.
