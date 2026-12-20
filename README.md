@@ -16,9 +16,10 @@ The application prioritizes simplicity, reliable offline playback, persistent au
 
 ## Supported Languages
 
-- English (`en`)
-- Ukrainian (`uk`)
-- Russian (`ru`)
+- Dynamically discover languages and voices available through the system TTS engine.
+- Allow users to select any available language.
+- Indicate whether the selected voice supports offline generation.
+- Avoid hardcoding language lists.
 
 The application uses system-provided TTS voices. Voice availability and quality depend on the operating system, installed TTS engine, and downloaded voice packages.
 
