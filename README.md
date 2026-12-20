@@ -420,7 +420,7 @@ Automated tests cover:
 
 Device-level testing verifies:
 
-- Speech synthesis in English, Ukrainian, and Russian.
+- Speech synthesis in supported languages.
 - Playback in airplane mode.
 - Offline synthesis with installed offline voices.
 - Switching between generated audiobooks.
