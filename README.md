@@ -4,6 +4,8 @@ A free, offline-first mobile application for converting text documents and books
 
 The application prioritizes simplicity, reliable offline playback, persistent audio storage, and seamless switching between books without repeated text processing or audio generation.
 
+Implementation is organized as dependency-ordered vertical milestones in the [implementation roadmap](docs/plans/README.md).
+
 ## Core Principles
 
 - No paid APIs or subscriptions.
