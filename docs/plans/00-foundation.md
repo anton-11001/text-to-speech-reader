@@ -10,7 +10,8 @@ Establish a reproducible Android development environment and the smallest durabl
 
 ## Scope
 
-- Complete the Windows prerequisites: Microsoft Visual C++ runtime, JDK 17, Android Studio, Android SDK/platform tools, and an Android emulator or physical test device.
+- Use the standard Expo Go workflow for shared JavaScript development. Install JDK 17, Android Studio,
+  Android SDK/platform tools, and a device only when native Android TTS work begins.
 - Make the existing TypeScript, ESLint, Jest, Expo dependency, and Expo Doctor checks green.
 - Approve stable Android and iOS application identifiers before the first native generation.
 - Establish module ownership, typed service seams, SQLite migrations, and persistent filesystem conventions.
@@ -87,7 +88,7 @@ The initial schema implements the README's `Document`, `Audio Chunk`, `Playback 
 - [ ] Enforce formatting, typed linting, zero warnings, dependency directions, and cross-platform CI.
 - [ ] Establish the first app-owned Expo UI wrappers and their contract tests.
 
-- [ ] Install the separately authorized Windows prerequisites and verify `node`, `npm.cmd`, `java`, `adb`, Android SDK paths, and emulator/device discovery from a fresh shell.
+- [ ] Verify the standard Expo Go workflow before native integration begins.
 - [ ] Approve and configure permanent reverse-domain application identifiers; do not accept an anonymous/generated identifier for a distributable build.
 - [ ] Resolve the Windows native resolver prerequisite and make lint and Jest execute successfully without a project-local package workaround.
 - [ ] Run the existing environment contract test and all repository verification commands.

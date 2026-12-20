@@ -1,24 +1,21 @@
+const { spawnSync } = require('node:child_process');
 const path = require('node:path');
 
-const { ESLint } = require('eslint');
-
 describe('architecture lint rules', () => {
-  it('rejects storage imports from a route', async () => {
+  it('rejects storage imports from a route', () => {
     const projectRoot = path.resolve(__dirname, '..');
-    const eslint = new ESLint({ cwd: projectRoot });
-    const routePath = path.join(projectRoot, 'src', 'app', 'index.tsx');
-    const [result] = await eslint.lintText(
-      "import '@/storage/database';\nexport default function Route() { return null; }\n",
-      { filePath: routePath }
+    const eslintPath = path.join(projectRoot, 'node_modules', 'eslint', 'bin', 'eslint.js');
+    const result = spawnSync(
+      process.execPath,
+      [eslintPath, '--stdin', '--stdin-filename', 'src/app/index.tsx'],
+      {
+        cwd: projectRoot,
+        encoding: 'utf8',
+        input: "import '@/storage/database';\nexport default function Route() { return null; }\n",
+      }
     );
 
-    expect(result.messages).toEqual(
-      expect.arrayContaining([
-        expect.objectContaining({
-          ruleId: 'import/no-restricted-paths',
-          severity: 2,
-        }),
-      ])
-    );
+    expect(result.status).toBe(1);
+    expect(`${result.stdout}${result.stderr}`).toContain('no-restricted-imports');
   });
 });

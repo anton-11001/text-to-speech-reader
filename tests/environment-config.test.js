@@ -25,7 +25,7 @@ describe('development environment contract', () => {
     expect(packageConfig.scripts).toEqual(
       expect.objectContaining({
         typecheck: 'tsc --noEmit',
-        lint: 'expo lint',
+        lint: 'expo lint --max-warnings 0',
         test: 'jest --runInBand',
         'dependencies:check': 'expo install --check',
       })

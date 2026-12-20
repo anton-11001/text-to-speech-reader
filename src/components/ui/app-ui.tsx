@@ -42,13 +42,15 @@ export function AppButton({
   variant = 'primary',
 }: AppButtonProps) {
   return (
-    <Button
-      disabled={disabled}
-      label={label}
-      onPress={onPress}
-      variant={buttonVariant[variant]}
-      {...(testID === undefined ? {} : { testID })}
-    />
+    <Host fitContents={{ vertical: true }} seedColor={Brand.primary} style={{ width: '100%' }}>
+      <Button
+        disabled={disabled}
+        label={label}
+        onPress={onPress}
+        variant={buttonVariant[variant]}
+        {...(testID === undefined ? {} : { testID })}
+      />
+    </Host>
   );
 }
 
@@ -63,8 +65,10 @@ export function AppText({ children, testID, variant = 'body' }: AppTextProps) {
   }
 
   return (
-    <Text textStyle={Typography[variant]} {...(testID === undefined ? {} : { testID })}>
-      {children}
-    </Text>
+    <Host fitContents seedColor={Brand.primary}>
+      <Text textStyle={Typography[variant]} {...(testID === undefined ? {} : { testID })}>
+        {children}
+      </Text>
+    </Host>
   );
 }

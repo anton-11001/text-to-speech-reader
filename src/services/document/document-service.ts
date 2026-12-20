@@ -13,6 +13,16 @@ export type ImportedDocument = {
   managedSourcePath: string;
 };
 
+export type DocumentSummary = {
+  completedChunks: number;
+  createdAt: string;
+  id: DocumentId;
+  title: string;
+  totalChunks: number;
+};
+
 export interface DocumentService {
   importDocument(request: ImportDocumentRequest): Promise<ImportedDocument>;
+  listDocuments(): Promise<readonly DocumentSummary[]>;
+  pickAndImportTxt(): Promise<ImportedDocument | null>;
 }

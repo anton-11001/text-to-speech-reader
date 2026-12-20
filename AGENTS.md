@@ -15,7 +15,8 @@ This is an offline-first Expo/React Native mobile application. Read `README.md` 
 On Windows, use the `.cmd` launcher when invoking npm or npx directly from PowerShell because script execution may block their PowerShell wrappers.
 
 ```text
-npm.cmd run start               Start Metro for the development client
+npm.cmd run start               Start Metro for Expo Go
+npm.cmd run start:dev-client    Start Metro for a custom native development client
 npm.cmd run android             Generate/build/run the local Android development build
 npm.cmd run typecheck           Strict TypeScript check
 npm.cmd run lint                Expo ESLint check

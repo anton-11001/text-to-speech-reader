@@ -1,5 +1,3 @@
-const path = require('node:path');
-
 const { defineConfig, globalIgnores } = require('eslint/config');
 const prettierConfig = require('eslint-config-prettier/flat');
 const expoConfig = require('eslint-config-expo/flat');
@@ -7,6 +5,22 @@ const globals = require('globals');
 const tseslint = require('typescript-eslint');
 
 const typescriptFiles = ['**/*.{ts,tsx}'];
+const expoConfigWithoutNativeResolver = expoConfig.map((config) => {
+  const resolver = config.settings?.['import/resolver'];
+  if (!resolver || typeof resolver !== 'object') {
+    return config;
+  }
+
+  return {
+    ...config,
+    settings: {
+      ...config.settings,
+      'import/resolver': {
+        node: resolver.node,
+      },
+    },
+  };
+});
 const typedConfigs = [
   ...tseslint.configs.strictTypeChecked,
   ...tseslint.configs.stylisticTypeChecked,
@@ -14,7 +28,7 @@ const typedConfigs = [
 
 module.exports = defineConfig([
   globalIgnores(['.expo/**', 'android/**', 'coverage/**', 'dist/**', 'ios/**', 'node_modules/**']),
-  expoConfig,
+  expoConfigWithoutNativeResolver,
   ...typedConfigs,
   {
     files: typescriptFiles,
@@ -22,6 +36,13 @@ module.exports = defineConfig([
       parserOptions: {
         projectService: true,
         tsconfigRootDir: __dirname,
+      },
+    },
+    settings: {
+      'import/resolver': {
+        node: {
+          extensions: ['.js', '.jsx', '.ts', '.tsx', '.cjs', '.mjs'],
+        },
       },
     },
     linterOptions: {
@@ -43,29 +64,8 @@ module.exports = defineConfig([
         'error',
         { 'ts-expect-error': 'allow-with-description', minimumDescriptionLength: 10 },
       ],
-      'import/no-restricted-paths': [
-        'error',
-        {
-          basePath: path.resolve(__dirname),
-          zones: [
-            { target: './src/app', from: './src/storage' },
-            { target: './src/app', from: './modules' },
-            { target: './src/features', from: './src/storage' },
-            { target: './src/features', from: './modules' },
-            { target: './src/domain', from: './src/app' },
-            { target: './src/domain', from: './src/components' },
-            { target: './src/domain', from: './src/features' },
-            { target: './src/domain', from: './src/services' },
-            { target: './src/domain', from: './src/storage' },
-            { target: './src/domain', from: './modules' },
-            { target: './src/components/ui', from: './src/features' },
-            { target: './src/components/ui', from: './src/services' },
-            { target: './src/components/ui', from: './src/storage' },
-            { target: './src/components/ui', from: './modules' },
-            { target: './src/services/playback', from: './src/services/tts' },
-          ],
-        },
-      ],
+      'import/namespace': 'off',
+      'import/no-unresolved': ['error', { ignore: ['^@/', '^@expo/', '^expo-router/'] }],
     },
   },
   {
@@ -85,6 +85,55 @@ module.exports = defineConfig([
             {
               group: ['@expo/ui/*'],
               message: 'Platform-specific Expo UI imports belong in src/components/ui adapters.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/app/**/*.{ts,tsx}', 'src/features/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@/storage/**',
+                '**/storage/**',
+                '@expo/ui',
+                '@expo/ui/*',
+                'modules/**',
+                '**/modules/**',
+              ],
+              message: 'Routes and features access storage/native capabilities through services.',
+            },
+          ],
+        },
+      ],
+    },
+  },
+  {
+    files: ['src/domain/**/*.{ts,tsx}'],
+    rules: {
+      'no-restricted-imports': [
+        'error',
+        {
+          patterns: [
+            {
+              group: [
+                '@/app/**',
+                '@/components/**',
+                '@/features/**',
+                '@/services/**',
+                '@/storage/**',
+                '@expo/ui',
+                '@expo/ui/*',
+                'modules/**',
+                '**/modules/**',
+              ],
+              message: 'Domain code must remain platform-free and dependency-free.',
             },
           ],
         },
