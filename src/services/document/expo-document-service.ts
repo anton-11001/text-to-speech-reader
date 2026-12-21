@@ -86,7 +86,10 @@ class ExpoDocumentService implements DocumentService {
         );
 
         for (const [sequenceIndex, text] of chunks.entries()) {
-          const textHash = await Crypto.digestStringAsync(Crypto.CryptoDigestAlgorithm.SHA256, text);
+          const textHash = await Crypto.digestStringAsync(
+            Crypto.CryptoDigestAlgorithm.SHA256,
+            text
+          );
           await database.runAsync(
             `INSERT INTO audio_chunks (
               id, document_id, sequence_index, text, text_hash, generation_status,

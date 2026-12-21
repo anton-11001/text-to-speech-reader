@@ -2,9 +2,9 @@ import { chunkText, normalizeText } from '@/services/document/text-processing';
 
 describe('TXT processing', () => {
   test('normalizes whitespace while preserving paragraph boundaries', () => {
-    expect(normalizeText('\uFEFF First   sentence.\r\nSecond line.\r\n\r\n  Next paragraph!  ')).toBe(
-      'First sentence. Second line.\n\nNext paragraph!'
-    );
+    expect(
+      normalizeText('\uFEFF First   sentence.\r\nSecond line.\r\n\r\n  Next paragraph!  ')
+    ).toBe('First sentence. Second line.\n\nNext paragraph!');
   });
 
   test('creates deterministic chunks within the requested limit', () => {
