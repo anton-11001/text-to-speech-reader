@@ -85,19 +85,19 @@ The initial schema implements the README's `Document`, `Audio Chunk`, `Playback 
 
 ## Implementation tasks
 
-- [ ] Enforce formatting, typed linting, zero warnings, dependency directions, and cross-platform CI.
-- [ ] Establish the first app-owned Expo UI wrappers and their contract tests.
+- [x] Enforce formatting, typed linting, zero warnings, dependency directions, and cross-platform CI.
+- [x] Establish the first app-owned Expo UI wrappers and their contract tests.
 
 - [ ] Verify the standard Expo Go workflow before native integration begins.
-- [ ] Approve and configure permanent reverse-domain application identifiers; do not accept an anonymous/generated identifier for a distributable build.
-- [ ] Resolve the Windows native resolver prerequisite and make lint and Jest execute successfully without a project-local package workaround.
-- [ ] Run the existing environment contract test and all repository verification commands.
-- [ ] Create the domain/service/storage/feature boundaries and dependency-direction rules.
-- [ ] Select and install Expo-supported SQLite, filesystem, and document-picker packages using current SDK 58 documentation.
-- [ ] Implement migration runner version 1 and repository integration-test infrastructure.
-- [ ] Define managed source, temporary audio, and completed audio directory conventions.
-- [ ] Scaffold the local `tts-synthesis` Expo module for Android and iOS with a typed but unimplemented interface.
-- [ ] Generate and launch an Android development build; record the emulator/device and tool versions.
+- [x] Approve and configure permanent reverse-domain application identifiers; do not accept an anonymous/generated identifier for a distributable build.
+- [x] Resolve the Windows native resolver prerequisite and make lint and Jest execute successfully without a project-local package workaround.
+- [x] Run the existing environment contract test and all repository verification commands.
+- [x] Create the domain/service/storage/feature boundaries and dependency-direction rules.
+- [x] Select and install Expo-supported SQLite, filesystem, and document-picker packages using current SDK 58 documentation.
+- [x] Implement migration runner version 1 and repository integration-test infrastructure.
+- [x] Define managed source, temporary audio, and completed audio directory conventions.
+- [x] Scaffold the local `tts-synthesis` Expo module for Android and iOS with a typed but unimplemented interface.
+- [x] Generate and launch an Android development build; record the emulator/device and tool versions.
 
 ## Validation
 
@@ -115,6 +115,25 @@ The initial schema implements the README's `Document`, `Audio Chunk`, `Playback 
 - Android build and launch evidence from a development client.
 - Schema and storage-layout documentation matching the implemented migration.
 - No EAS configuration, remote service, credential, or product feature added.
+
+## Implementation evidence — 2026-12-21
+
+- Configured `com.krava.texttospeechreader` as both the Android package and iOS bundle identifier.
+- Installed Microsoft OpenJDK 17.0.21.1, Android SDK platform 37, Build-Tools 37.0.0,
+  NDK 27.1.12297006, and CMake 3.31.6 with Ninja 1.12.1.
+- Built the SDK 58 Android development client with Gradle 9.4.1 for the
+  `Pixel_10_Pro` Android 17 x86_64 emulator.
+- Confirmed Expo autolinked `tts-synthesis` 0.1.0, installed
+  `com.krava.texttospeechreader` version 1.0.0, bundled 1,907 JavaScript modules, and
+  launched the Library screen with no fatal Android or React Native runtime errors.
+- The generated `android/` tree, APK, module build output, and screenshots remain ignored build
+  artifacts. The installed app contains a fresh, empty library and no generated audio.
+- Windows requires the machine-local `%USERPROFILE%\.gradle\gradle.properties` setting
+  `android.cmakeVersion=3.31.6` because the default CMake 3.22.1 bundles a Ninja version that
+  cannot build the project's long native object paths.
+- Remaining M0 evidence: Expo Go smoke verification, a fresh lockfile installation, and an
+  exercised call to the native module's explicit unsupported response. iOS native verification
+  remains deferred to macOS/Xcode.
 
 ## Stop and re-plan when
 
