@@ -5,9 +5,6 @@ import { Dimensions, StyleSheet, View } from 'react-native';
 import Animated, { Easing, Keyframe } from 'react-native-reanimated';
 import { scheduleOnRN } from 'react-native-worklets';
 
-import expoLogo from '@/assets/images/expo-logo.png';
-import logoGlow from '@/assets/images/logo-glow.png';
-
 const INITIAL_SCALE_FACTOR = Dimensions.get('screen').height / 90;
 const DURATION = 600;
 
@@ -36,7 +33,7 @@ export function AnimatedSplashOverlay() {
     },
   });
 
-  const image = <Image style={styles.image} source={expoLogo} />;
+  const image = <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />;
 
   return animate ? (
     <Animated.View
@@ -46,19 +43,17 @@ export function AnimatedSplashOverlay() {
           scheduleOnRN(setVisible, false);
         }
       })}
-      style={styles.splashOverlay}
-    >
+      style={styles.splashOverlay}>
       {image}
     </Animated.View>
   ) : (
     <View
       onLayout={() => {
-        void SplashScreen.hideAsync().finally(() => {
+        SplashScreen.hideAsync().finally(() => {
           setAnimate(true);
         });
       }}
-      style={styles.splashOverlay}
-    >
+      style={styles.splashOverlay}>
       {image}
     </View>
   );
@@ -104,12 +99,12 @@ export function AnimatedIcon() {
   return (
     <View style={styles.iconContainer}>
       <Animated.View entering={glowKeyframe.duration(60 * 1000 * 4)} style={styles.glow}>
-        <Image style={styles.glow} source={logoGlow} />
+        <Image style={styles.glow} source={require('@/assets/images/logo-glow.png')} />
       </Animated.View>
 
       <Animated.View entering={keyframe.duration(DURATION)} style={styles.background} />
       <Animated.View style={styles.imageContainer} entering={logoKeyframe.duration(DURATION)}>
-        <Image style={styles.image} source={expoLogo} />
+        <Image style={styles.image} source={require('@/assets/images/expo-logo.png')} />
       </Animated.View>
     </View>
   );

@@ -1,18 +1,16 @@
 {
   "expo": {
-    "name": "Text-to-Speech Reader",
+    "name": "text-to-speech-reader",
     "slug": "text-to-speech-reader",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "ttsreader",
+    "scheme": "texttospeechreader",
     "userInterfaceStyle": "automatic",
     "ios": {
-      "bundleIdentifier": "com.krava.texttospeechreader",
       "icon": "./assets/expo.icon"
     },
     "android": {
-      "package": "com.krava.texttospeechreader",
       "adaptiveIcon": {
         "backgroundColor": "#E6F4FE",
         "foregroundImage": "./assets/images/android-icon-foreground.png",
@@ -34,8 +32,7 @@
           "image": "./assets/images/splash-icon.png",
           "imageWidth": 76
         }
-      ],
-      "expo-sqlite"
+      ]
     ],
     "experiments": {
       "typedRoutes": true,

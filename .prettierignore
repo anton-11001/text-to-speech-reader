@@ -1,9 +1,0 @@
-.expo/
-.agents/
-android/
-coverage/
-dist/
-ios/
-node_modules/
-package-lock.json
-assets/expo.icon/
