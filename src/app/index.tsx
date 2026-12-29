@@ -1,177 +1,196 @@
-import { Button, Column, Host, Row } from '@expo/ui';
-import { useAudioPlayer, useAudioPlayerStatus } from 'expo-audio';
-import { getDocumentAsync } from 'expo-document-picker';
-import { File } from 'expo-file-system';
-import { Stack } from 'expo-router';
-import { synthesizeToFile } from 'expo-tts-file';
+import { router } from 'expo-router';
 import { useState } from 'react';
-import { ScrollView, Text } from 'react-native';
+import { Alert, Button, FlatList, Text, TextInput, View } from 'react-native';
 
-interface Selection {
-  name: string;
-  text: string;
-  audioUri?: string;
-}
+import { extract } from '@/lib/extract';
+import { importBook, problem, rename, size, useLibrary, type Book } from '@/lib/library';
+import { openBook } from '@/lib/playback';
+import { remove } from '@/lib/queue';
+import { VoiceOptions } from '@/lib/voice-options';
 
-export default function Index() {
-  const [file, setFile] = useState<Selection>();
-  const [busy, setBusy] = useState<'reading' | 'generating'>();
-  const [error, setError] = useState<string>();
+export default function Library() {
+  const books = useLibrary();
+  const [busy, setBusy] = useState(false);
 
-  async function pickFile() {
-    const result = await getDocumentAsync({ type: 'text/plain', copyToCacheDirectory: true });
-
-    if (result.canceled || !result.assets[0]) {
-      return;
-    }
-
-    const { name, uri } = result.assets[0];
-
-    if (!name.toLowerCase().endsWith('.txt')) {
-      throw new Error('Choose a .txt file.');
-    }
-
-    const text = (await new File(uri).text()).trim();
-
-    if (!text) {
-      throw new Error('This file is empty. Choose another file.');
-    }
-
-    if (text.includes('\0') || text.includes('\uFFFD')) {
-      throw new Error('Choose a UTF-8 text file.');
-    }
-
-    setFile({ name, text });
-  }
-
-  async function generate() {
-    if (!file) {
-      return;
-    }
-
-    const { name, text } = file;
-
-    setFile({ name, text });
-    const { uri } = await synthesizeToFile(text, { language: 'en-US', format: 'aac' });
-
-    setFile({ name, text, audioUri: uri });
-  }
-
-  function run(action: 'reading' | 'generating') {
-    if (busy) {
-      return;
-    }
-
-    setBusy(action);
-    setError(undefined);
-    const task = action === 'reading' ? pickFile() : generate();
-
-    task
+  function pick() {
+    setBusy(true);
+    importBook()
+      .catch(problem)
       .finally(() => {
-        setBusy(undefined);
-      })
-      .catch((cause: unknown) => {
-        setError(String(cause));
+        setBusy(false);
       });
   }
 
   return (
-    <ScrollView
-      contentInsetAdjustmentBehavior="automatic"
-      contentContainerStyle={{ padding: 24, gap: 20 }}
-    >
-      <Stack.Screen options={{ title: 'Speech test' }} />
-      <Text selectable style={{ fontSize: 18 }}>
-        {file?.name ?? 'Choose a UTF-8 .txt file to get started.'}
-      </Text>
-      <Host matchContents={{ vertical: true }}>
-        <Column spacing={12}>
-          <Button
-            testID="select-file"
-            label={busy === 'reading' ? 'Reading…' : 'Select file'}
-            variant="outlined"
-            disabled={!!busy}
-            onPress={() => {
-              run('reading');
-            }}
-          />
-          <Button
-            testID="generate"
-            label={busy === 'generating' ? 'Generating…' : 'Generate M4A (US English)'}
-            disabled={!file || !!busy}
-            onPress={() => {
-              run('generating');
-            }}
-          />
-        </Column>
-      </Host>
-      {error && (
-        <Text selectable accessibilityRole="alert">
-          {error}
-        </Text>
-      )}
-      {file?.audioUri && <Playback uri={file.audioUri} />}
-    </ScrollView>
+    <FlatList
+      data={books}
+      keyExtractor={(book) => book.id.toString()}
+      contentContainerStyle={{ padding: 16, gap: 16 }}
+      keyboardShouldPersistTaps="handled"
+      ListHeaderComponent={
+        <Button title={busy ? 'Importing…' : 'Import TXT or PDF'} disabled={busy} onPress={pick} />
+      }
+      ListEmptyComponent={<Text>Select a local file to start your library.</Text>}
+      renderItem={({ item }) => <BookRow book={item} />}
+    />
   );
 }
 
-function Playback({ uri }: { uri: string }) {
-  const player = useAudioPlayer(uri);
-  const status = useAudioPlayerStatus(player);
-  const [error, setError] = useState<string>();
-  const finished =
-    status.didJustFinish ||
-    status.playbackState === 'ended' ||
-    (status.duration > 0 && status.currentTime >= status.duration);
+function BookRow({ book }: { book: Book }) {
+  const [draft, setDraft] = useState<string>();
+  const cleanup = book.state === 'removing' || book.state === 'deleting';
 
-  function toggle() {
-    setError(undefined);
+  function confirm(action: 'removing' | 'deleting') {
+    const label =
+      action === 'deleting'
+        ? 'Delete book'
+        : book.state === 'queued' || book.state === 'generating'
+          ? 'Cancel generation'
+          : 'Remove audio';
+
+    Alert.alert(
+      label + '?',
+      book.title +
+        '\n\n' +
+        (action === 'deleting'
+          ? 'Delete this app copy, narration, and progress. Your original file will stay on your device.'
+          : 'Discard all generated audio and progress. Keep the document and voice selection.'),
+      [
+        { text: 'Keep', style: 'cancel' },
+        {
+          text: label,
+          style: 'destructive',
+          onPress: () => {
+            remove(book.id, action);
+          },
+        },
+      ],
+      { cancelable: true },
+    );
+  }
+
+  function save() {
+    if (draft === undefined) {
+      return;
+    }
+
     try {
-      if (status.playing) {
-        player.pause();
-      } else {
-        if (finished) {
-          player
-            .seekTo(0)
-            .then(() => {
-              player.play();
-            })
-            .catch((cause: unknown) => {
-              setError(String(cause));
-            });
-
-          return;
-        }
-
-        player.play();
-      }
+      rename(book.id, draft);
+      setDraft(undefined);
     } catch (cause) {
-      setError(String(cause));
+      problem(cause);
     }
   }
 
   return (
-    <>
-      <Text selectable style={{ fontVariant: ['tabular-nums'] }}>
-        {status.isLoaded
-          ? `${status.currentTime.toFixed(1)} / ${status.duration.toFixed(1)} s`
-          : 'Loading audio…'}
+    <View style={{ padding: 16, gap: 10, backgroundColor: '#ffffff', borderRadius: 14 }}>
+      <Text style={{ fontSize: 20, fontWeight: '600' }}>{book.title}</Text>
+      <Text>
+        {book.type.toUpperCase()} · {size(book.bytes)} · {book.state}
       </Text>
-      <Host matchContents={{ vertical: true }}>
-        <Row>
-          <Button
-            testID="playback"
-            label={status.playing ? 'Pause' : finished ? 'Replay' : 'Play'}
-            disabled={!status.isLoaded}
-            onPress={toggle}
-          />
-        </Row>
-      </Host>
-      {(status.error ?? error) && (
-        <Text selectable accessibilityRole="alert">
-          Playback failed. {status.error ?? error}
+      {book.total > 0 && (
+        <Text>
+          {book.completed} / {book.total} parts · {Math.round(book.duration)} s
         </Text>
       )}
-    </>
+      {book.state === 'ready' && (
+        <Button
+          title={
+            (book.position >= book.duration ? 'Replay' : 'Listen') +
+            ' · ' +
+            Math.floor((book.position / book.duration) * 100).toString() +
+            '%'
+          }
+          accessibilityLabel={'Listen to ' + book.title}
+          onPress={() => {
+            if (openBook(book)) {
+              router.navigate('./player');
+            }
+          }}
+        />
+      )}
+      {book.error && (
+        <Text accessibilityRole="alert" selectable>
+          {book.error}
+        </Text>
+      )}
+      {book.state === 'imported' && (
+        <Button
+          title={book.error ? 'Retry preview' : 'Preview text'}
+          onPress={() => {
+            extract(book).catch(problem);
+          }}
+        />
+      )}
+      {(book.state === 'generating' || book.state === 'queued') && (
+        <Button
+          title="Cancel generation"
+          onPress={() => {
+            confirm('removing');
+          }}
+        />
+      )}
+      {(book.state === 'preview' || book.state === 'failed') && (
+        <>
+          <Text selectable>{book.preview}</Text>
+          <VoiceOptions book={book} />
+        </>
+      )}
+      {cleanup ? (
+        <Button
+          title="Retry cleanup"
+          onPress={() => {
+            remove(book.id, book.state === 'deleting' ? 'deleting' : 'removing');
+          }}
+        />
+      ) : draft === undefined ? (
+        <Button
+          title="Rename"
+          accessibilityLabel={'Rename ' + book.title}
+          onPress={() => {
+            setDraft(book.title);
+          }}
+        />
+      ) : (
+        <>
+          <TextInput
+            accessibilityLabel="Book title"
+            style={{ borderWidth: 1, padding: 10 }}
+            value={draft}
+            onChangeText={setDraft}
+            onSubmitEditing={save}
+          />
+          <Button title="Save title" disabled={!draft.trim()} onPress={save} />
+          <Button
+            title="Cancel"
+            onPress={() => {
+              setDraft(undefined);
+            }}
+          />
+        </>
+      )}
+      {!cleanup && draft === undefined && (
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 10 }}>
+          {(book.state === 'ready' || book.state === 'failed') && (
+            <Button
+              title="Remove audio"
+              accessibilityLabel={'Remove audio for ' + book.title}
+              color="#994400"
+              onPress={() => {
+                confirm('removing');
+              }}
+            />
+          )}
+          <Button
+            title="Delete book"
+            accessibilityLabel={'Delete ' + book.title}
+            color="#a12020"
+            onPress={() => {
+              confirm('deleting');
+            }}
+          />
+        </View>
+      )}
+    </View>
   );
 }

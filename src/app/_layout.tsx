@@ -1,5 +1,23 @@
-import { Stack } from 'expo-router';
+import { Tabs } from 'expo-router';
+import { useEffect } from 'react';
 
-export default function RootLayout() {
-  return <Stack />;
+import { watchPlayback } from '@/lib/playback';
+import { startWorker } from '@/lib/queue';
+
+export default function Layout() {
+  useEffect(startWorker, []);
+  useEffect(watchPlayback, []);
+
+  return (
+    <Tabs
+      screenOptions={{
+        tabBarIconStyle: { display: 'none' },
+        tabBarLabelStyle: { fontSize: 15, marginVertical: 14 },
+      }}
+    >
+      <Tabs.Screen name="index" options={{ title: 'Library' }} />
+      <Tabs.Screen name="player" options={{ title: 'Player' }} />
+      <Tabs.Screen name="settings" options={{ title: 'Settings' }} />
+    </Tabs>
+  );
 }

@@ -35,6 +35,15 @@ module.exports = defineConfig([
       'no-console': ['error', { allow: ['warn', 'error'] }],
       'no-var': 'error',
       'prefer-const': 'error',
+
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector: "VariableDeclaration[kind='let']",
+          message: 'Use const instead of let. Avoid variable reassignment.',
+        },
+      ],
+
       eqeqeq: ['error', 'always'],
       curly: ['error', 'all'],
 

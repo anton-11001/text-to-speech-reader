@@ -1,10 +1,12 @@
 # Text-to-Speech Reader
 
-Draft backlog for review. All tickets await refinement and approved plans.
+T2 is done. The owner authorized [T3–T10](prototype.md) as an Android-only prototype and will handle device testing. T11 is outside this batch.
 
-Personal, free, offline Expo app for Android and iOS. Keep files and history on device. Use existing packages and zero custom Swift or Kotlin. Review any required deviation after the device trial.
+T3–T8 and T10 are done for the prototype. [T9](T9.md) is partial because lock-screen jumps stop at segment boundaries. Static checks and independent review passed across the batch.
 
-Every ticket requires a passing npm run check and independent review. Setup includes Expo ESLint plus type-aware strictTypeChecked rules, zero warnings, strict TypeScript with indexed access and exact optional property checks, unused declarations, return, override and switch fallthrough checks, and Prettier with eslint-config-prettier. Reject explicit any, unsafe operations, floating promises, non-null assertions, incomplete state switches and Hooks violations. Ban @ts-ignore, require explained exceptions and reject unused suppressions. Provide lint, typecheck, format:check and format scripts. Git hooks remain undecided.
+Personal, free, offline Expo app for Android. Keep files and history on device. Use existing packages and no custom native code.
+
+After each ticket run `npm run lint:fix`, `npm run format` and `npm run check`. The last command runs lint with zero warnings, TypeScript and Oxfmt verification.
 
 | Ticket                                                   | Depends on |
 | -------------------------------------------------------- | ---------- |
@@ -22,9 +24,8 @@ Every ticket requires a passing npm run check and independent review. Setup incl
 
 ## Completion criteria
 
-- Refine each draft with the owner and link its approved implementation plan before marking it Ready. Start only on instruction with dependencies Done. Track In Progress, In Review, Blocked (with reason) and Done here and in the ticket.
-- Run npm run check and relevant automated tests. Exercise the ticket's verification cases and record outcomes, commands, device details where applicable and skipped checks with reasons. Include regression coverage for state transitions, recovery and concurrent actions where applicable.
-- Require independent read-only review against scope, evidence, accessibility, local privacy and data integrity. Resolve blocking findings, rerun checks and repeat review before Done. T2 reports feasibility. T11 requires actual passing release evidence.
+- For T3–T10, Done means implemented, statically checked and independently reviewed. Document known limitations.
+- Verification scenarios are for the owner. No automated or device testing is required for this prototype.
 
 ## Shared behavior
 
