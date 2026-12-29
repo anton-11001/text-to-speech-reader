@@ -38,8 +38,22 @@
           "imageWidth": 76
         }
       ],
-      ["expo-audio", { "enableBackgroundPlayback": true, "recordAudioAndroid": false }],
-      "expo-sqlite"
+      [
+        "expo-audio",
+        {
+          "enableBackgroundPlayback": true,
+          "recordAudioAndroid": false
+        }
+      ],
+      "expo-sqlite",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "extraProguardRules": "-dontwarn com.gemalto.jp2.JP2Decoder"
+          }
+        }
+      ]
     ],
     "experiments": {
       "typedRoutes": true,
