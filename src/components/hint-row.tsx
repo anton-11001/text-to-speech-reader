@@ -6,10 +6,10 @@ import { Spacing } from '@/constants/theme';
 import { ThemedText } from './themed-text';
 import { ThemedView } from './themed-view';
 
-type HintRowProps = {
+interface HintRowProps {
   title?: string;
   hint?: ReactNode;
-};
+}
 
 export function HintRow({ title = 'Try editing', hint = 'app/index.tsx' }: HintRowProps) {
   return (
