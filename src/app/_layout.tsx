@@ -12,7 +12,8 @@ export default function Layout() {
     <Tabs
       screenOptions={{
         tabBarIconStyle: { display: 'none' },
-        tabBarLabelStyle: { fontSize: 15, marginVertical: 14 },
+        tabBarLabelPosition: 'beside-icon',
+        tabBarLabelStyle: { fontSize: 15, marginStart: 0, marginEnd: 0 },
       }}
     >
       <Tabs.Screen name="index" options={{ title: 'Library' }} />
