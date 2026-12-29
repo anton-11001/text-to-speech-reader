@@ -20,20 +20,27 @@ export default function Index() {
 
   async function pickFile() {
     const result = await getDocumentAsync({ type: 'text/plain', copyToCacheDirectory: true });
+
     if (result.canceled || !result.assets[0]) {
       return;
     }
+
     const { name, uri } = result.assets[0];
+
     if (!name.toLowerCase().endsWith('.txt')) {
       throw new Error('Choose a .txt file.');
     }
+
     const text = (await new File(uri).text()).trim();
+
     if (!text) {
       throw new Error('This file is empty. Choose another file.');
     }
+
     if (text.includes('\0') || text.includes('\uFFFD')) {
       throw new Error('Choose a UTF-8 text file.');
     }
+
     setFile({ name, text });
   }
 
@@ -41,9 +48,12 @@ export default function Index() {
     if (!file) {
       return;
     }
+
     const { name, text } = file;
+
     setFile({ name, text });
     const { uri } = await synthesizeToFile(text, { language: 'en-US', format: 'aac' });
+
     setFile({ name, text, audioUri: uri });
   }
 
@@ -51,9 +61,11 @@ export default function Index() {
     if (busy) {
       return;
     }
+
     setBusy(action);
     setError(undefined);
     const task = action === 'reading' ? pickFile() : generate();
+
     task
       .finally(() => {
         setBusy(undefined);
@@ -127,8 +139,10 @@ function Playback({ uri }: { uri: string }) {
             .catch((cause: unknown) => {
               setError(String(cause));
             });
+
           return;
         }
+
         player.play();
       }
     } catch (cause) {

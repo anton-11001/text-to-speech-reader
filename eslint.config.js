@@ -1,11 +1,28 @@
 const { defineConfig, globalIgnores } = require('eslint/config');
 const expoConfig = require('eslint-config-expo/flat');
+const stylistic = require('@stylistic/eslint-plugin');
 const tseslint = require('typescript-eslint');
 
 module.exports = defineConfig([
   globalIgnores(['.expo/**', 'dist/**', 'coverage/**', 'expo-env.d.ts']),
 
   expoConfig,
+
+  {
+    plugins: {
+      '@stylistic': stylistic,
+    },
+    rules: {
+      '@stylistic/padding-line-between-statements': [
+        'error',
+        { blankLine: 'always', prev: '*', next: 'return' },
+        { blankLine: 'always', prev: '*', next: 'if' },
+        { blankLine: 'always', prev: 'block-like', next: '*' },
+        { blankLine: 'always', prev: ['const', 'let'], next: '*' },
+        { blankLine: 'any', prev: ['const', 'let'], next: ['const', 'let'] },
+      ],
+    },
+  },
 
   {
     linterOptions: {
