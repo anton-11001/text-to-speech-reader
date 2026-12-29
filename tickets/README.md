@@ -6,19 +6,19 @@ Personal, free, offline Expo app for Android and iOS. Keep files and history on 
 
 Every ticket requires a passing npm run check and independent review. Setup includes Expo ESLint plus type-aware strictTypeChecked rules, zero warnings, strict TypeScript with indexed access and exact optional property checks, unused declarations, return, override and switch fallthrough checks, and Prettier with eslint-config-prettier. Reject explicit any, unsafe operations, floating promises, non-null assertions, incomplete state switches and Hooks violations. Ban @ts-ignore, require explained exceptions and reject unused suppressions. Provide lint, typecheck, format:check and format scripts. Git hooks remain undecided.
 
-| Ticket | Depends on |
-| --- | --- |
-| [T1 Expo foundation and quality checks](T1.md) | None |
-| [T2 Offline speech and playback device trial](T2.md) | 01 |
-| [T3 Local library and document import](T3.md) | 01 |
-| [T4 Text extraction and preview](T4.md) | 03 |
-| [T5 Offline voices and generation settings](T5.md) | 02, 04 |
-| [T6 Resumable book conversion](T6.md) | 05 |
-| [T7 Serial queue and failure recovery](T7.md) | 06 |
-| [T8 Audiobook player and book switching](T8.md) | 06 |
-| [T9 Background playback and lock-screen controls](T9.md) | 07, 08 |
-| [T10 Storage and deletion](T10.md) | 07, 08 |
-| [T11 End-to-end release verification](T11.md) | T1–T10 |
+| Ticket                                                   | Depends on |
+| -------------------------------------------------------- | ---------- |
+| [T1 Expo foundation and quality checks](T1.md)           | None       |
+| [T2 Offline speech and playback device trial](T2.md)     | 01         |
+| [T3 Local library and document import](T3.md)            | 01         |
+| [T4 Text extraction and preview](T4.md)                  | 03         |
+| [T5 Offline voices and generation settings](T5.md)       | 02, 04     |
+| [T6 Resumable book conversion](T6.md)                    | 05         |
+| [T7 Serial queue and failure recovery](T7.md)            | 06         |
+| [T8 Audiobook player and book switching](T8.md)          | 06         |
+| [T9 Background playback and lock-screen controls](T9.md) | 07, 08     |
+| [T10 Storage and deletion](T10.md)                       | 07, 08     |
+| [T11 End-to-end release verification](T11.md)            | T1–T10     |
 
 ## Completion criteria
 
