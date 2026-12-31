@@ -21,6 +21,7 @@ export interface Book {
     | 'ready'
     | 'failed';
   completed: number;
+  queuePosition?: number | null;
   duration: number;
   position: number;
   language: string | null;
@@ -77,7 +78,14 @@ columns('preferences', { speed: 'REAL NOT NULL DEFAULT 1' });
 const listeners = new Set<() => void>();
 
 function readLibrary() {
-  return db.getAllSync<Book>("SELECT * FROM books WHERE state != 'importing' ORDER BY id DESC");
+  return db.getAllSync<Book>(`
+    WITH waiting AS (
+      SELECT id, row_number() OVER (ORDER BY ordering, id) AS queuePosition
+      FROM books WHERE state='queued'
+    )
+    SELECT books.*, waiting.queuePosition FROM books LEFT JOIN waiting USING (id)
+    WHERE state != 'importing' ORDER BY books.id DESC
+  `);
 }
 
 const cache = { books: readLibrary() };
@@ -156,7 +164,7 @@ export async function importBook() {
   const cached = input.parentDirectory.uri === cacheFolder.uri;
 
   try {
-    await saveDocument(asset.name, input, cached);
+    return await saveDocument(asset.name, input, cached);
   } finally {
     if (cached && input.parentDirectory.uri === cacheFolder.uri && input.exists) {
       input.delete();
@@ -210,6 +218,8 @@ async function saveDocument(name: string, input: File, cached: boolean) {
   }
 
   refresh();
+
+  return id;
 }
 
 export function rename(id: number, title: string) {

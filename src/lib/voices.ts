@@ -14,16 +14,19 @@ export function useVoices() {
   const [list, setList] = useState<Voice[]>();
   const [error, setError] = useState<string>();
 
+  const [attempt, setAttempt] = useState(0);
+
   useEffect(() => {
     const requestState = { revision: 0 };
 
     function load() {
       const request = ++requestState.revision;
 
+      setList(undefined);
+      setError(undefined);
       offlineVoices()
         .then((voices) => {
           if (request === requestState.revision) {
-            setError(undefined);
             setList(voices);
           }
         })
@@ -45,9 +48,15 @@ export function useVoices() {
       requestState.revision++;
       listener.remove();
     };
-  }, []);
+  }, [attempt]);
 
-  return { list, error };
+  return {
+    list,
+    error,
+    retry: () => {
+      setAttempt((value) => value + 1);
+    },
+  };
 }
 
 function defaults() {
@@ -87,11 +96,14 @@ export function choose(voice: Voice, book?: Book) {
 }
 
 export function submit(book: Book, voice: Voice) {
-  db.runSync(
-    "UPDATE books SET state='queued', language=?,voice=?,error=NULL, ordering=(SELECT MAX(ordering)+1 FROM books) WHERE id=? AND state IN ('preview','failed') AND total>0",
+  const result = db.runSync(
+    "UPDATE books SET state='queued', language=?,voice=?,error=NULL, ordering=(SELECT MAX(ordering)+1 FROM books) WHERE id=? AND state IN ('preview','failed') AND total>0 AND length(trim(preview))>0",
     voice.language,
     voice.identifier,
     book.id,
   );
+
   refresh();
+
+  return result.changes > 0;
 }

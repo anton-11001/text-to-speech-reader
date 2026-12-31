@@ -68,6 +68,10 @@ export function usePlayback() {
   return useSyncExternalStore(subscribe, current);
 }
 
+export function usePlaybackId() {
+  return useSyncExternalStore(subscribe, () => current()?.id);
+}
+
 function save(s: Session) {
   try {
     db.runSync("UPDATE books SET position=? WHERE id=? AND state='ready'", s.position, s.book.id);
@@ -108,9 +112,59 @@ function controls(s: Session) {
   );
 }
 
+function recordingFiles(book: Book) {
+  const tracks = db.getAllSync<Recording>(
+    'SELECT * FROM recordings WHERE book=? ORDER BY seq',
+    book.id,
+  );
+
+  if (tracks.length !== book.total || !tracks.length) {
+    return undefined;
+  }
+
+  const sources: string[] = [];
+
+  for (const [index, track] of tracks.entries()) {
+    const file = segment(book.id, index);
+
+    if (track.seq !== index || !file.exists || !file.size) {
+      return undefined;
+    }
+
+    sources.push(file.uri);
+  }
+
+  return { tracks, sources };
+}
+
+function missingAudio(book: Book) {
+  const reason =
+    'Recording incomplete. Open this book in Library and tap Retry to recreate the missing audio.';
+
+  db.runSync(
+    "UPDATE books SET state='failed',error=? WHERE id=? AND state='ready'",
+    reason,
+    book.id,
+  );
+  refresh();
+  problem(new Error(book.title + '\n\n' + reason));
+}
+
 function failed() {
+  const book = playback.session?.book;
+
   stop();
-  problem(new Error('Audio unavailable. Remove the recording in Library, then generate it again.'));
+  try {
+    if (book && !recordingFiles(book)) {
+      missingAudio(book);
+
+      return;
+    }
+
+    problem(new Error('Could not play this recording. Try opening it again.'));
+  } catch (cause) {
+    problem(cause);
+  }
 }
 
 function statusChanged(s: Session, status: AudioPlaylistStatus) {
@@ -253,28 +307,17 @@ export function openBook(book: Book) {
     return true;
   }
 
-  stop();
   try {
-    const tracks = db.getAllSync<Recording>(
-      'SELECT * FROM recordings WHERE book=? ORDER BY seq',
-      book.id,
-    );
+    const files = recordingFiles(book);
 
-    if (tracks.length !== book.total || !tracks.length) {
-      failed();
+    if (!files) {
+      missingAudio(book);
 
       return false;
     }
 
-    const sources = tracks.map((track, index) => {
-      const file = segment(book.id, index);
-
-      if (track.seq !== index || !file.size) {
-        throw new Error('Missing audio part.');
-      }
-
-      return file.uri;
-    });
+    stop();
+    const { tracks, sources } = files;
     const player = createAudioPlaylist({ sources });
     const position = book.position >= book.duration ? 0 : book.position;
     const s: Session = {
@@ -296,8 +339,9 @@ export function openBook(book: Book) {
     seek(position, true).catch(problem);
 
     return true;
-  } catch {
-    failed();
+  } catch (cause) {
+    stop(book.id);
+    problem(cause);
 
     return false;
   }

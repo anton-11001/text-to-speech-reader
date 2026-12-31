@@ -1,5 +1,25 @@
 # Text-to-Speech Reader
 
+## Android UI redesign
+
+UI-01 through UI-07 are Done. See [Android verification](UI-07.md#verification) for device coverage and remaining limitations. Release verification remains separate in [T11](T11.md).
+
+Library contains every imported document. Import opens setup, and the user starts audio creation explicitly. Once a recording is complete, it appears automatically in Recordings. Open that list from Library even before the first play, or from the mini-player while listening. Both entry points show the same playable books. There is no separate Player tab.
+
+| Ticket                                                | Goal                                                                                  | Depends on |
+| ----------------------------------------------------- | ------------------------------------------------------------------------------------- | ---------- |
+| [UI-01 Visual foundation and navigation](UI-01.md)    | Make Library the home screen and remove the bottom tabs.                              | None       |
+| [UI-02 Library and book management](UI-02.md)         | Give every document a compact row with a clear next action.                           | UI-01      |
+| [UI-03 Import and voice setup](UI-03.md)              | Take a local file straight to preview and voice selection.                            | UI-02      |
+| [UI-04 Generation and recovery](UI-04.md)             | Show queue progress, cancellation and recovery in Library.                            | UI-02      |
+| [UI-05 Recordings and playback](UI-05.md)             | Browse finished audio and control playback from the mini-player or full player.       | UI-02      |
+| [UI-06 Settings and storage](UI-06.md)                | Keep default narration and local storage easy to inspect.                             | UI-01      |
+| [UI-07 Accessibility and flow verification](UI-07.md) | Verify the complete offline journey, including interruptions and accessible controls. | UI-01–06   |
+
+Preserve existing books, recordings, progress, preferences and offline behavior. The redesign changes how people reach the existing conversion and playback features. Recordings is a view of completed audio, with no extra file copies. The prototype's lock-screen limitation remains tracked in [T9](T9.md).
+
+## Original Android prototype
+
 T2 is done. The owner authorized [T3–T10](prototype.md) as an Android-only prototype and will handle device testing. T11 is outside this batch.
 
 T3–T8 and T10 are done for the prototype. [T9](T9.md) is partial because lock-screen jumps stop at segment boundaries. Static checks and independent review passed across the batch.

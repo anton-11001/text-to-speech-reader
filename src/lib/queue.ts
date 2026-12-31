@@ -70,10 +70,13 @@ async function work() {
 
   const attempt: Attempt = { id: job.id };
 
-  db.runSync(
-    "UPDATE books SET state='generating',completed=0,duration=0,error=NULL WHERE id=?",
-    job.id,
-  );
+  if (job.state === 'queued') {
+    db.runSync(
+      "UPDATE books SET state='generating',completed=0,duration=0,error=NULL WHERE id=?",
+      job.id,
+    );
+  }
+
   worker.active = attempt;
   try {
     refresh();

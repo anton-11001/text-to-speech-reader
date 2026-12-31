@@ -29,7 +29,22 @@ export async function render(book: Book, current: () => boolean) {
   }
 
   audioFolder(id).create({ idempotent: true });
-  const progress = { completed: 0, elapsed: 0 };
+  const progress = {
+    completed: 0,
+    elapsed: 0,
+    reported: book.state === 'generating' ? book.completed : 0,
+  };
+
+  function saveProgress() {
+    db.runSync(
+      "UPDATE books SET completed=?,duration=? WHERE id=? AND state='generating'",
+      progress.completed,
+      progress.elapsed,
+      id,
+    );
+    progress.reported = progress.completed;
+    refresh();
+  }
 
   while (progress.completed < total) {
     const seq = progress.completed;
@@ -59,6 +74,10 @@ export async function render(book: Book, current: () => boolean) {
       !checkpoint.duration ||
       digest !== saved.checksum
     ) {
+      if (seq < progress.reported) {
+        saveProgress();
+      }
+
       const part = db.getFirstSync<{ text: string }>(
         'SELECT text FROM parts WHERE book=? AND seq=?',
         id,
@@ -131,18 +150,16 @@ export async function render(book: Book, current: () => boolean) {
 
     progress.elapsed += checkpoint.duration;
     progress.completed++;
-    db.runSync(
-      "UPDATE books SET completed=?,duration=? WHERE id=? AND state='generating'",
-      progress.completed,
-      progress.elapsed,
-      id,
-    );
-    refresh();
+
+    if (progress.completed > progress.reported) {
+      saveProgress();
+    }
   }
 
   if (current()) {
     db.runSync(
-      "UPDATE books SET state='ready' WHERE id=? AND completed=total AND state='generating'",
+      "UPDATE books SET state='ready',duration=? WHERE id=? AND completed=total AND state='generating'",
+      progress.elapsed,
       id,
     );
   }

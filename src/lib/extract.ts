@@ -127,7 +127,15 @@ export async function extract(book: Book) {
     store(textState.buffer);
 
     if (!textState.count) {
-      throw new Error('No readable text found.');
+      db.runSync(
+        "UPDATE books SET state='imported',error=? WHERE id=? AND state='extracting'",
+        book.type === 'pdf'
+          ? 'This PDF has no selectable text. Import a PDF with text you can select and copy.'
+          : 'This file has no readable text. Import a nonempty UTF-8 text file.',
+        id,
+      );
+
+      return;
     }
 
     db.runSync(
